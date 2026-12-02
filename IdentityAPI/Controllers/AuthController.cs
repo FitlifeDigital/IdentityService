@@ -19,7 +19,15 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-    public ActionResult<LoginResponse> Login([FromBody] LoginRequest dto)
+public ActionResult<LoginResponse> Login([FromBody] LoginRequest? dto)
+{
+    if (dto is null
+        || string.IsNullOrWhiteSpace(dto.Username)
+        || string.IsNullOrWhiteSpace(dto.Password)
+        || !ModelState.IsValid)
+        return BadRequest(new { message = "Brugernavn og kodeord er påkrævet" });
+
+    try
     {
         var user = userRepo.ValidateUser(dto.Username, dto.Password);
         if (user == null)
@@ -27,4 +35,10 @@ public class AuthController : ControllerBase
 
         var (token, expires) = tokenService.CreateToken(user);
         return Ok(new LoginResponse(token, user.Role, expires));
-    }}
+    }
+    catch (Exception)
+    {
+        return StatusCode(500, new { message = "Der opstod en fejl" });
+    }
+}
+    }
