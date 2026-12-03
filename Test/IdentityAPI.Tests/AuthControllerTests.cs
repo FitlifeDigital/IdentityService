@@ -31,7 +31,7 @@ public class AuthControllerTests
     public void Login_ReturnsOk_WhenCredentialsAreValid()
     {
         // Arrange
-        var user = new UserAccount("trainer-1", "trainer1", "hash", "trainer");
+       var user = new UserAccount(Guid.NewGuid(), "trainer1", "hash", "trainer");
         _mockRepo.Setup(r => r.ValidateUser("trainer1", "Trainer123!")).Returns(user);
 
         // Act
