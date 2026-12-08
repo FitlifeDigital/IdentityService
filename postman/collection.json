@@ -1,0 +1,216 @@
+{
+  "info": {
+    "_postman_id": "da3732bc-02ff-48d4-a343-d1d49ce25cb8",
+    "name": "fitLifeDigital - IdentityService",
+    "description": "Postman collection til test af IdentityAPI (/auth/login) inkl. automatisk lagring af JWT-token og valideringstests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52019250",
+    "_collection_link": "https://go.postman.co/collection/52019250-da3732bc-02ff-48d4-a343-d1d49ce25cb8?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login trainer OK",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status er 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Returnerer token og rolle trainer\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.token).to.be.a(\"string\").and.not.be.empty;",
+              "    pm.expect(json.role).to.eql(\"trainer\");",
+              "    pm.environment.set(\"jwtToken\", json.token);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"trainer1\",\n  \"password\": \"Trainer123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrlIdentity}}/auth/login",
+          "host": [
+            "{{baseUrlIdentity}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login member OK",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status er 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Returnerer token og rolle member\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.token).to.be.a(\"string\").and.not.be.empty;",
+              "    pm.expect(json.role).to.eql(\"member\");",
+              "    pm.environment.set(\"jwtToken\", json.token);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"member1\",\n  \"password\": \"Member123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrlIdentity}}/auth/login",
+          "host": [
+            "{{baseUrlIdentity}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login invalid credentials 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status er 401 Unauthorized\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Returnerer fejlbesked\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.message).to.eql(\"Forkert brugernavn eller kodeord\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"member1\",\n  \"password\": \"ForkertPassword123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrlIdentity}}/auth/login",
+          "host": [
+            "{{baseUrlIdentity}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login missing fields 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status er 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Returnerer valideringsbesked\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.message).to.eql(\"Brugernavn og kodeord er påkrævet\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"member1\",\n  \"password\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrlIdentity}}/auth/login",
+          "host": [
+            "{{baseUrlIdentity}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

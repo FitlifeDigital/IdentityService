@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Build
+        run: dotnet build Test/IdentityAPI.Tests/IdentityAPI.Tests.csproj --configuration Release
+
+      - name: Unit tests
+        run: dotnet test Test/IdentityAPI.Tests/IdentityAPI.Tests.csproj --configuration Release --no-build
+
+  api-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Newman
+        run: npm install -g newman
+
+      - name: Build IdentityAPI
+        run: dotnet build IdentityAPI/IdentityAPI.csproj --configuration Release
+
+      - name: Start IdentityAPI
+        env:
+          ASPNETCORE_URLS: http://localhost:5058
+          Jwt__Key: FitlifeDigital-CI-Test-Secret-Key-2026-Min32Chars!
+        run: |
+          nohup dotnet run --project IdentityAPI/IdentityAPI.csproj --no-build -c Release --no-launch-profile > /tmp/identity-api.log 2>&1 &
+          sleep 10
+
+      - name: Run Newman tests
+        run: newman run postman/collection.json --environment postman/environment.json --insecure
