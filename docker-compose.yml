@@ -1,12 +1,17 @@
+# Lokal Docker Compose til isoleret udvikling og Postman-test af IdentityService alene
+# (i driften på Azure orkestreres servicen samlet fra Infrastructure-repositoriet).
 services:
   identity-api:
     build:
       context: .
       dockerfile: Dockerfile
+    # Mapper lokal port 5058 til containerens interne port 8080 (matcher Postman-environment)
     ports:
       - "5058:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      # Læser JWT-indstillinger fra miljøvariabler med sikre udviklings-fallbacks,
+      # så produktionshemmeligheder aldrig ligger hardcoded i filen.
       Jwt__Key: "${JWT_KEY:-FitlifeDigital-Dev-Secret-Key-2026-Min32Chars!}"
       Jwt__Issuer: "${JWT_ISSUER:-FitlifeDigital.Identity}"
       Jwt__Audience: "${JWT_AUDIENCE:-FitlifeDigital.Services}"

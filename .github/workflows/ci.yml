@@ -1,10 +1,12 @@
 name: CI
 
+# Kører automatisk ved alle pushes og pull requests i GitFlow
 on:
   push:
   pull_request:
 
 jobs:
+  # Job 1: Bygger løsningen og afvikler MSTest unit tests (inkl. Moq-tests af AuthController)
   unit-tests:
     runs-on: ubuntu-latest
 
@@ -22,6 +24,7 @@ jobs:
       - name: Unit tests
         run: dotnet test Test/IdentityAPI.Tests/IdentityAPI.Tests.csproj --configuration Release --no-build
 
+  # Job 2: Starter IdentityAPI op i baggrunden og kører Postman API-tests automatisk med Newman
   api-tests:
     runs-on: ubuntu-latest
 
